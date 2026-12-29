@@ -1,0 +1,32 @@
+name: Build ESP32 firmware
+on:
+  workflow_dispatch:
+  push:
+    paths: ['esp32/**', '.github/workflows/firmware.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      ARDUINO_BOARD_MANAGER_ADDITIONAL_URLS: https://raw.githubusercontent.com/espressif/arduino-esp32/gh-pages/package_esp32_index.json
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Compile
+        run: |
+          arduino-cli core update-index
+          arduino-cli core install esp32:esp32@3.0.7
+          arduino-cli lib install "SparkFun MAX3010x Pulse and Proximity Sensor Library@1.1.2"
+          arduino-cli compile --fqbn esp32:esp32:esp32 --output-dir build esp32/AstroPulse_ESP32
+      - name: Publish to the website folder
+        run: |
+          mkdir -p public/firmware
+          cp build/AstroPulse_ESP32.ino.merged.bin public/firmware/astropulse.bin
+          npm pack esptool-js@0.5.4
+          tar -xzf esptool-js-0.5.4.tgz package/bundle.js
+          cp package/bundle.js public/firmware/esptool.js
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add public/firmware
+          git diff --cached --quiet || (git commit -m "Update built firmware" && git push)

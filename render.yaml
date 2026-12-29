@@ -1,0 +1,18 @@
+# Render blueprint, free plan. No persistent disk: accounts, suits and readings
+# are lost whenever the service restarts, redeploys or sleeps.
+services:
+  - type: web
+    name: astropulse
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: MONGODB_URI
+        sync: false
+      - key: NODE_ENV
+        value: production
+      - key: DATA_DIR
+        value: /data
+      - key: TRUST_PROXY
+        value: "true"
