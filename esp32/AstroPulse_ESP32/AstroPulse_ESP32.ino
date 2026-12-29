@@ -11,6 +11,7 @@ const char* SERVER_PATH = "/api/ingest";
 String wifiSsid, wifiPass, serverHost, deviceKey;
 String staticIp, gateway, subnet, dnsServer;   // blank = automatic (DHCP)
 Preferences prefs;
+struct Reading { int bpm; int spo2; };
 
 #define LED_BRIGHTNESS   20
 #define SWAP_RED_IR      1
@@ -180,7 +181,6 @@ float average(const float* v, int n) {
 }
 
 // ===================== UPLOADS (second core) =====================
-struct Reading { int bpm; int spo2; };
 QueueHandle_t uploadQueue;
 
 void sendReading(const Reading& r) {
